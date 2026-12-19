@@ -12,6 +12,13 @@ WPS 自动化同步台账 —— 入口文件
 import os
 import sys
 
+# 终端 / 计划任务环境可能不是 UTF-8，不处理会中文报错
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from qc_sync import main
