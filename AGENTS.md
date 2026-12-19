@@ -35,7 +35,7 @@ https://www.kdocs.cn/api/v3/ide/file/<文件ID>/script/<脚本ID>/sync_task
 cp config_配置示例.json config.json
 ```
 
-填五样：`airscript_token`、`source.file_id`、`source.script_id`、`target.file_id`、`target.script_id`。
+填四样：`airscript_token`、`source.file_id`、`source.script_id`、`target.file_id`、`target.script_id`。
 再确认两项跟他的表对得上：`source.range`（默认 `B1:P5000`）、`period.base_date`（他这一期的第一天）。
 
 **列位置对不上是第一次失败的头号原因**：`columns` 是从 B 列起算的下标，让他把源表表头截图发你，你对着改。
@@ -73,6 +73,16 @@ macOS/Linux：`chmod +x`，做个 `.command` 或桌面 `.desktop`。
 
 - Linux/macOS：`crontab -e`，抄 `crontab_定时任务.example`
 - Windows：任务计划程序，每 10 分钟跑一次那个 `.bat`，勾「不管用户是否登录都运行」
+
+## 附加任务：他让你把一张表的格式搬到另一张表
+
+照 `docs/云文档格式复刻.md` 做。四条要点：
+
+1. **格式读不出来**——AirScript 没有读格式的接口。让他在已登录的浏览器打开
+   `https://www.kdocs.cn/api/v3/office/file/<文件ID>/download`，把返回 JSON 里的 `download_url` 复制给你，用那个直链下载 xlsx。
+2. **颜色传 BGR**——RGB 十六进制要把首尾两个字节互换再转十进制，否则黄变青、粉变紫。
+3. **参数名照抄文档**：`setRowHeight` 用 `rowIndex`、`setCellFont` 用 `name/size/bold`、`setAlignment` 用 `wrap=True`、边框用 `setBorders(address, lineStyle, color)`。名字错一个照样返回 success，但什么都没变。
+4. **做完必须导出新表逐格比对**（颜色/字号/加粗/换行/行高/合并），不要凭截图说"好了"。列宽改不了，把原表列宽数值报给他手动拖。
 
 ## 红线（别做）
 
