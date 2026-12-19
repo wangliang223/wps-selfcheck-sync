@@ -26,6 +26,7 @@ import time
 import datetime
 import collections
 import urllib.request
+from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DRY = "--dry" in sys.argv
@@ -64,6 +65,20 @@ _CTX.check_hostname = False
 _CTX.verify_mode = ssl.CERT_NONE
 
 
+def _check_cfg():
+    """配置没填就直接给句人话，别抛一堆 traceback"""
+    bad = []
+    if not TOKEN or "填" in TOKEN or "令牌" in TOKEN:
+        bad.append("airscript_token")
+    for tag, sec in (("source", SRC), ("target", TGT)):
+        for f in ("file_id", "script_id"):
+            v = str(sec.get(f, "") or "").strip()
+            if not v or "填" in v or v.endswith("ID"):
+                bad.append("%s.%s" % (tag, f))
+    if bad:
+        raise SystemExit("配置还没填：%s\n照着 config_配置示例.json 填好 config.json 再跑。" % "、".join(bad))
+
+
 # ---- AirScript 通道 ----
 
 def air(file_id, script_id, fn="", retry=3, **kw):
@@ -71,7 +86,8 @@ def air(file_id, script_id, fn="", retry=3, **kw):
     argv = {"function": fn} if fn else {}
     argv.update(kw)
     body = json.dumps({"Context": {"argv": argv}}, ensure_ascii=False).encode()
-    url = "https://www.kdocs.cn/api/v3/ide/file/%s/script/%s/sync_task" % (file_id, script_id)
+    url = "https://www.kdocs.cn/api/v3/ide/file/%s/script/%s/sync_task" % (
+        quote(str(file_id), safe=""), quote(str(script_id), safe=""))
     last = None
     for i in range(retry):
         try:
@@ -348,6 +364,7 @@ def stamp_title(log):
 # ---- main ----
 
 def main():
+    _check_cfg()
     t0 = time.time()
     lines = []
 
