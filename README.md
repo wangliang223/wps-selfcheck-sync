@@ -1,4 +1,6 @@
-# WPS 多表汇总同步器
+# WPS 自动化同步台账
+
+> 仓库代号 `wps-selfcheck-sync` · 中文名「WPS 自动化同步台账」
 
 把散在好几个 WPS 文档里的数据，**每 10 分钟**合成一张表，按完成度自动上色。
 
@@ -21,7 +23,7 @@
 ## 用之前要准备
 
 - 一张 WPS 在线表格，里面挂一个 **AirScript 脚本**（源表和汇总表各一个）
-- 脚本里要有两个函数（名字随意，在 `config.json` 里对上就行）：
+- 脚本里要有这几个函数（名字随意，在配置里对上就行）：
   - `getRangeValues(address, sheetName)` → 返回 `{"values": [[...]]}`
   - `setRangeValues(address, values, sheetName)`
   - `setCellBackgroundColor(address, color, sheetName)`（颜色是 **BGR 十进制**，绿是 `int("CEEFC6",16)`）
@@ -30,17 +32,17 @@
 ## 三步跑起来
 
 ```bash
-cp config.example.json config.json   # 填令牌、两个文件ID、起始日期
-python3 qc_sync.py --dry             # 先试算，只打印不写表
-python3 qc_sync.py                   # 真跑一轮
+cp config_配置示例.json config.json        # 填令牌、两个文件ID、起始日期
+python3 "WPS台账自动同步.py" --dry          # 先试算，只打印不写表
+python3 "WPS台账自动同步.py"                # 真跑一轮
 ```
 
-`--dry` 一定要先跑一次。第一次最容易错的是**列位置**：`config.json` 里 `columns` 是从 B 列起算的下标，跟你自己的表单对一遍。
+`--dry` 一定要先跑一次。第一次最容易错的是**列位置**：配置里 `columns` 是从 B 列起算的下标，跟你自己的表单对一遍。
 
 ## 挂定时任务
 
 ```bash
-*/10 * * * * cd /path/to/wps-selfcheck-sync && flock -n /tmp/qc_sync.lock /usr/bin/python3 qc_sync.py >> logs/cron.out 2>&1
+*/10 * * * * cd /path/to/wps-selfcheck-sync && flock -n /tmp/qc_sync.lock /usr/bin/python3 "WPS台账自动同步.py" >> logs/cron.out 2>&1
 ```
 
 `flock` 不能省：上一轮没跑完时下一轮直接跳过，不会两个进程抢着写同一张表。
@@ -61,13 +63,14 @@ python3 qc_sync.py                   # 真跑一轮
 
 | 文件 | 作用 |
 |---|---|
-| `qc_sync.py` | 主程序，跑一轮就干完上面四件事 |
-| `config.example.json` | 配置模板，复制成 `config.json` 再填 |
-| `crontab.example` | 定时任务写法 |
+| `WPS台账自动同步.py` | **入口**，双击或命令行跑这个 |
+| `qc_sync.py` | 核心逻辑，被入口调用，一般不用动 |
+| `config_配置示例.json` | 配置模板，复制成 `config.json` 再填 |
+| `crontab_定时任务.example` | 定时任务写法 |
 
 ## 关于这份代码
 
-这是从生产环境里**脱敏整理**出来的通用版：去掉了项目名、人名、真实文件 ID、服务器路径和令牌，业务逻辑保留。你按自己的表改 `config.json` 和列下标就能跑。
+这是从生产环境里**脱敏整理**出来的通用版：去掉了项目名、人名、真实文件 ID、服务器路径和令牌，业务逻辑保留。你按自己的表改配置和列下标就能跑。
 
 原版还带「双周评比 / 人员履职明细重建」两套模块，强绑项目表结构，没放进来。
 
