@@ -1,2 +1,0 @@
-# 每 10 分钟一轮；flock 防止两轮撞车
-*/10 * * * * cd /path/to/wps-selfcheck-sync && flock -n /tmp/qc_sync.lock /usr/bin/python3 qc_sync.py >> logs/cron.out 2>&1
