@@ -7,7 +7,7 @@ WPS 多表汇总同步器（自查自纠 / 巡查场景 · 通用版）
 
   1. 读「源表」——大家日常填的那张表（巡视/巡查/隐患登记）
   2. 按「登记人 + 登记时间」统计每人每天提交条数
-  3. 写进「汇总表」——对应日期列，自动认表头日期、人员行
+  3. 写进「汇总表」——对应日期列，自动认出表头日期、人员行
   4. 补公式：S(本周上传)=SUM(7个数量列)、T(本周缺少)=MAX(0,R-S)
   5. 给 T 列上色：0 浅绿 / 不足一半 黄 / 一半及以上 粉红
   6. 标题写「实时更新 · 上次 HH:MM · 下次 HH:MM」
@@ -39,7 +39,7 @@ TGT = CFG["target"]
 PROJECT = CFG.get("project_name", "示例项目")
 LOG_FILE = CFG.get("log_file") or os.path.join(HERE, "logs", "qc_sync.log")
 
-# ── 源表列位置：从 B 列起算的 0 基下标，按你自己的表单改 ──
+# 源表列位置：从 B 列起算的 0 基下标，按你自己的表单改
 _C = SRC.get("columns", {})
 C_GRID = _C.get("grid", 1)      # 网格
 C_PLACE = _C.get("place", 2)    # 部位全称
@@ -48,10 +48,10 @@ C_ROLE = _C.get("role", 10)     # 职务
 C_WHO = _C.get("who", 11)       # 登记人
 C_TIME = _C.get("time", 12)     # 登记时间
 
-# ── 部位 -> 网格 归属规则（可选，评比分网格时才用） ──
+# 部位 -> 网格 归属规则（可选，评比分网格时才用）
 GRID_RULES = CFG.get("grid_rules", [])
 
-# ── 三色（AirScript 传的是 BGR 十六进制整数的十进制） ──
+# 三色（AirScript 传的是 BGR 十六进制整数的十进制）
 CLR_GREEN = int(CFG["colors"]["green"], 16)
 CLR_YELLOW = int(CFG["colors"]["yellow"], 16)
 CLR_PINK = int(CFG["colors"]["pink"], 16)
@@ -64,7 +64,7 @@ _CTX.check_hostname = False
 _CTX.verify_mode = ssl.CERT_NONE
 
 
-# ───────────────────────── AirScript 通道 ────────��────────────────
+# ---- AirScript 通道 ----
 
 def air(file_id, script_id, fn="", retry=3, **kw):
     """调 WPS AirScript 脚本里的一个函数，返回 data.result"""
@@ -103,7 +103,7 @@ def values(res):
     return (res or {}).get("values") or []
 
 
-# ───────────────────────── 读源表 ─────────────────────────
+# ---- 读源表 ----
 
 EPOCH = datetime.date(1899, 12, 30)
 
@@ -144,7 +144,7 @@ def read_src_rows(log):
     return out
 
 
-# ───────────────────────── 认表：表头行 / 人员行 ─────────────────────────
+# ---- 认表：表头行 / 人员行 ----
 
 def find_blocks(log):
     """在汇总表里动态找人区块：C 列写「姓名」的是表头行，
@@ -191,7 +191,7 @@ def match_week(day_nums, today=None):
     return None
 
 
-# ───────────────────────── ① 写每周数量 ─────────────────────────
+# ---- ① 写每周数量 ----
 
 def sync_weekly(rows, log):
     per_day = collections.Counter()
@@ -251,7 +251,7 @@ def sync_weekly(rows, log):
         log("表%d: %d 列 × %d 人，改 %d 格" % (hdr, len(dates), len(names), writes))
 
 
-# ───────────────────────── ② 公式自检 ─────────────────────────
+# ---- ② 公式自检 ----
 
 def ensure_formulas(log):
     """S 必须是 SUM(D,F,H,J,L,N,P)，T 必须是 MAX(0,R-S)。
@@ -281,7 +281,7 @@ def ensure_formulas(log):
     log("公式自检：补 %d 格" % fixed)
 
 
-# ───────────────────────── ③ 三色上色 ─────────────────────────
+# ---- ③ 三色上色 ----
 
 def color_for(t, need):
     try:
@@ -330,7 +330,7 @@ def paint_weekly(log):
         log("T 列上色 %d 格 / %d 段" % (len(plan), len(runs)))
 
 
-# ───────────────────────── ④ 标题时间戳 ─────────────────────────
+# ---- ④ 标题时间戳 ----
 
 def stamp_title(log):
     cell = TGT.get("title_cell")
@@ -345,7 +345,7 @@ def stamp_title(log):
     log("标题: %s" % title)
 
 
-# ───────────────────────── main ─────────────────────────
+# ---- main ----
 
 def main():
     t0 = time.time()
